@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A football commentary lab that reacts to the match as it unfolds.">
+  <title>RSI Soccer Commentary</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame brandbar">
+      <a class="brand" href="./"><span aria-hidden="true" class="brandmark">RSI<span>.</span></span><strong>Soccer Commentary</strong></a>
+      <nav aria-label="Sections"><a href="#booth">Match booth</a><a href="#lab">Commentary lab</a></nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro" aria-labelledby="heading">
+      <div>
+        <p class="eyebrow">FOOTBALL BROADCAST LAB</p>
+        <h1 id="heading">Call the <em>game.</em></h1>
+        <p class="deck">Hear the booth react to the play, the scoreline, and everything that came before.</p>
+      </div>
+      <div class="on-air"><span></span> SIMULATED MATCH</div>
+    </section>
+    <section class="controls" id="booth" aria-label="Match setup">
+      <label>Match scenario<select id="scenario"></select></label>
+      <label>Commentary style<select id="style"></select></label>
+      <label>Playback speed<select id="speed"><option value="1">1× Normal</option><option value="2">2× Fast</option><option value=".7">0.7× Slow</option></select></label>
+      <button id="audio" class="sound" type="button" aria-pressed="false"><span aria-hidden="true">◖))</span> Audio off</button>
+    </section>
+    <div class="broadcast">
+      <section class="panel match" aria-labelledby="match-heading">
+        <div class="paneltop"><h2 id="match-heading">Match view</h2><span id="clock" class="clock">00′</span></div>
+        <div class="scoreboard">
+          <div class="team home"><i></i><div><strong>HBR</strong><span>Harbour Athletic</span></div></div>
+          <strong class="score" id="score">0 <span>–</span> 0</strong>
+          <div class="team away"><i></i><div><strong>NBR</strong><span>Northbridge FC</span></div></div>
+        </div>
+        <div class="pitch-wrap"><canvas id="pitch" width="760" height="385" role="img" aria-label="Tactical pitch showing the latest simulated play"></canvas>
+          <div class="pitch-tag"><i></i><span id="playtype">AWAITING KICK-OFF</span></div>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="progress"></div></div>
+        <div class="transport">
+          <button id="play" class="primary" type="button">▶ &nbsp; Start match</button>
+          <button id="step" type="button">Next play</button>
+          <button id="restart" type="button">Restart</button>
+          <span id="event-count">0 plays</span>
+        </div>
+      </section>
+      <section class="panel booth" aria-labelledby="booth-heading">
+        <div class="paneltop"><h2 id="booth-heading">In the booth</h2><span class="clock signal" aria-hidden="true">▂▃▆▄▇▃▅▂</span></div>
+        <div class="latest">
+          <div class="line-meta"><span id="line-time">COMMENTARY</span><span id="tone" hidden></span></div>
+          <blockquote id="line" aria-live="polite">The booth is ready.</blockquote>
+          <p id="scenario-detail"></p>
+          <div class="ratebar">
+            <button id="replay" type="button" disabled>Speak line</button>
+            <div class="votes"><button id="up" type="button" aria-pressed="false" disabled>Sounds natural</button><button id="down" type="button" aria-pressed="false" disabled>Feels scripted</button></div>
+          </div>
+        </div>
+        <div class="history">
+          <h3>Match transcript</h3>
+          <ol id="transcript"><li class="empty">Calls will appear here as the match unfolds.</li></ol>
+        </div>
+      </section>
+    </div>
+    <section class="lab" id="lab" aria-labelledby="lab-heading">
+      <div class="lab-title"><p class="eyebrow">UNDER THE HOOD</p><h2 id="lab-heading">Commentary lab</h2></div>
+      <div class="lab-grid">
+        <article class="panel lab-card">
+          <h3>Why this call?</h3>
+          <dl><div><dt>Play pattern</dt><dd id="pattern">Waiting for a play</dd></div><div><dt>Delivery</dt><dd id="delivery">—</dd></div><div><dt>Listener feedback</dt><dd id="rating">No ratings yet</dd></div></dl>
+          <button id="clear-feedback" type="button" disabled>Reset feedback</button>
+        </article>
+        <article class="panel lab-card">
+          <h3>Reference commentary</h3>
+          <p>Paste commentary you have permission to use. Sentence length and football vocabulary will influence future calls.</p>
+          <label class="sr-only" for="reference">Reference transcript</label>
+          <textarea id="reference" rows="3" maxlength="12000" placeholder="Paste a short transcript…"></textarea>
+          <div class="reference-actions"><button id="apply-reference" type="button">Apply sample</button><button id="clear-reference" type="button" disabled>Clear sample</button></div>
+          <p id="reference-status" class="status" role="status">Sample stays in this tab.</p>
+        </article>
+      </div>
+    </section>
+    <footer><span>RSI Soccer Commentary</span><span>Fictional matches · Browser voices · Local feedback</span></footer>
+  </main>
+</body>
+</html>
