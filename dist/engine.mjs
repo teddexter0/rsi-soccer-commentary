@@ -27,6 +27,7 @@ const calls = {
   goal: [['direct','{player} scores for {team}!'],['reaction','{player}! It’s in!'],['analysis','{player} converts. That’s a finish for {team}.'],['reaction','And there it is! {player} finds the net!'],['direct','In it goes. {player} with the finish.']],
   half: [['direct','That’s half-time. It’s {score}.'],['reaction','There’s the whistle. Time to catch a breath. {score} at the break.'],['analysis','Half-time at {score}. Both sides have a chance to adjust.']],
   full: [['direct','The final whistle. It ends {score}.'],['reaction','And that’s it! The final score is {score}.'],['analysis','Full-time. {outcome}']],
+  rival: [['direct','There’s been a goal in the other game.'],['reaction','News coming in from the other ground!'],['analysis','Let’s check what’s happening in the other fixture.']],
 };
 
 const buildRoles = { back:'from the back', mid:'through midfield', wing:'out wide', tip:'through the front line' };
@@ -56,7 +57,7 @@ export const createMatch = () => ({ score:{H:0,A:0}, peakDeficit:{H:0,A:0}, even
 function context(event, match, before, teamNames) {
   const { side, type, minute } = event;
   const other = opposite(side);
-  const recent = match.events.slice(-3).filter(previous => minute - previous.minute <= 3);
+  const recent = match.events.filter(previous => previous.type !== 'rival').slice(-3).filter(previous => minute - previous.minute <= 3);
   const last = recent.at(-1);
   const related = recent.filter(previous => previous.side === side);
   if (type === 'goal') {
@@ -100,7 +101,7 @@ export function advance(match, event, { style='broadcast', seed=1, ratings={}, r
   match.peakDeficit[other] = Math.max(match.peakDeficit[other], match.score[side] - match.score[other]);
   const [pattern, followup] = context(event, match, before, teamNames);
   const preset = styles[style];
-  const intensity = clamp(({goal:.82,save:.61,miss:.48,wide:.41,turnover:.38,build:.17,kickoff:.36,half:.18,full:.35})[type] + (minute >= 85 && Math.abs(before.H - before.A) <= 1 ? .15 : 0),0,1);
+  const intensity = clamp(({goal:.82,save:.61,miss:.48,wide:.41,turnover:.38,build:.17,kickoff:.36,half:.18,full:.35,rival:.45})[type] + (minute >= 85 && Math.abs(before.H - before.A) <= 1 ? .15 : 0),0,1);
   const fields = { player:event.player || teams[side].players[event.role], keeper:event.keeper || teams[other].keeper, team:teamNames[side], buildRole:buildRoles[event.role], lane:event.lane === 'centre' ? 'middle' : event.lane, score:spokenScore(match.score), outcome:match.score.H === match.score.A ? 'The sides finish level.' : `${teamNames[match.score.H > match.score.A ? 'H' : 'A']} win, ${Math.max(match.score.H,match.score.A)} to ${Math.min(match.score.H,match.score.A)}.` };
   const history = match.lines.slice(-6);
   const candidates = calls[type].map(([family, template], index) => {
@@ -117,7 +118,7 @@ export function advance(match, event, { style='broadcast', seed=1, ratings={}, r
   const echo = history.some(line => line.followup === followup);
   const leadWithContext = !echo && followup && style === 'tactical' && !['goal','half','full'].includes(type);
   const spoken = followup && !echo ? (leadWithContext ? `${followup} ${choice.phrase}` : `${choice.phrase} ${followup}`) : choice.phrase;
-  const line = { ...choice, text:spoken, followup:echo ? '' : followup, event, pattern:pattern || ({kickoff:'Kick-off',build:'Build-up',wide:'Wide entry',turnover:'Possession regained',save:'Shot saved',miss:'Shot wide',goal:'Goal',half:'Half-time',full:'Full-time'})[type], tone:intensity >= .8 ? 'Excited' : intensity >= .48 ? 'Alert' : 'Measured', rate:clamp(preset.rate + (intensity - .4) * .22,.75,1.32), pitch:clamp(preset.pitch + (intensity - .4) * .3,.75,1.35), score:formatted(match.score) };
+  const line = { ...choice, text:spoken, followup:echo ? '' : followup, event, player:fields.player, pattern:pattern || ({kickoff:'Kick-off',build:'Build-up',wide:'Wide entry',turnover:'Possession regained',save:'Shot saved',miss:'Shot wide',goal:'Goal',half:'Half-time',full:'Full-time',rival:'Around the grounds'})[type], tone:intensity >= .8 ? 'Excited' : intensity >= .48 ? 'Alert' : 'Measured', rate:clamp(preset.rate + (intensity - .4) * .22,.75,1.32), pitch:clamp(preset.pitch + (intensity - .4) * .3,.75,1.35), score:formatted(match.score) };
   match.events.push(event);
   match.lines.push(line);
   return line;

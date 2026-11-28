@@ -27,8 +27,9 @@
     <section class="controls" id="booth" aria-label="Match setup">
       <label>Match scenario<select id="scenario"></select></label>
       <label>Commentary style<select id="style"></select></label>
+      <label>Booth pairing<select id="pair"><option value="man">Two men · Alex &amp; Daniel</option><option value="woman">Mixed · Alex &amp; Maya</option></select></label>
       <label>Playback speed<select id="speed"><option value="1">1× Normal</option><option value="2">2× Fast</option><option value=".7">0.7× Slow</option></select></label>
-      <button id="audio" class="sound" type="button" aria-pressed="false"><span aria-hidden="true">◖))</span> Audio off</button>
+      <button id="audio" class="sound" type="button" aria-pressed="true"><span aria-hidden="true">◖))</span> Audio on</button>
     </section>
     <div class="broadcast">
       <section class="panel match" aria-labelledby="match-heading">
@@ -51,14 +52,18 @@
       </section>
       <section class="panel booth" aria-labelledby="booth-heading">
         <div class="paneltop"><h2 id="booth-heading">In the booth</h2><span class="clock signal" aria-hidden="true">▂▃▆▄▇▃▅▂</span></div>
+        <div id="pairing" class="pairing"></div>
         <div class="latest">
           <div class="line-meta"><span id="line-time">COMMENTARY</span><span id="tone" hidden></span></div>
           <blockquote id="line" aria-live="polite">The booth is ready.</blockquote>
           <p id="scenario-detail"></p>
+          <p id="audio-status" class="status" role="status"></p>
+          <p id="call-reference" class="status" hidden>Inspired by <a href="https://live.mancity.com/news/mens/martin-tyler-reveals-the-inside-story-of-the-aguerooooo-moment-63757216" target="_blank" rel="noopener noreferrer">Martin Tyler’s Agüero call at 93:20</a>.</p>
           <div class="ratebar">
-            <button id="replay" type="button" disabled>Speak line</button>
-            <div class="votes"><button id="up" type="button" aria-pressed="false" disabled>Sounds natural</button><button id="down" type="button" aria-pressed="false" disabled>Feels scripted</button></div>
+            <button id="replay" type="button" disabled>Replay call</button>
+            <div class="votes" aria-describedby="vote-help"><button id="up" type="button" aria-pressed="false" disabled>More like this</button><button id="down" type="button" aria-pressed="false" disabled>Less like this</button></div>
           </div>
+          <p id="vote-help">Changes how often the lead’s phrasing style comes up. Saved in this browser.</p>
         </div>
         <div class="history">
           <h3>Match transcript</h3>
@@ -66,6 +71,24 @@
         </div>
       </section>
     </div>
+    <section class="lab" aria-labelledby="matchday-heading">
+      <div class="lab-title"><p class="eyebrow">FINAL MATCHDAY · FICTIONAL LEAGUE</p><h2 id="matchday-heading">Around the grounds</h2></div>
+      <div class="lab-grid">
+        <article class="panel lab-card">
+          <h3 id="table-heading">As things stand</h3>
+          <p id="implication" aria-live="polite"></p>
+          <div class="table-scroll"><table aria-labelledby="table-heading"><thead><tr><th scope="col">#</th><th scope="col">Club</th><th scope="col">P</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody id="standings"></tbody></table></div>
+          <p id="rival-score" class="status"></p>
+          <p class="status">Top two qualify. Arrows show movement since kick-off.</p>
+        </article>
+        <article class="panel lab-card">
+          <h3>Fixture history</h3>
+          <p id="head-to-head"></p>
+          <p id="scorer-history"></p>
+          <ol id="meetings" class="meetings" aria-label="Last five meetings"></ol>
+        </article>
+      </div>
+    </section>
     <section class="lab" id="lab" aria-labelledby="lab-heading">
       <div class="lab-title"><p class="eyebrow">UNDER THE HOOD</p><h2 id="lab-heading">Commentary lab</h2></div>
       <div class="lab-grid">
